@@ -3,6 +3,7 @@ ct_joy:
     # ----------------------------------- DEFAULT SPEED COMMANDS
     # this come from MPC_XY_VEL_MAX,
     horizontal_speed: 12.0
+    horizontal_accel_limit_mps2: 0.5
     d_gain: 1.0
 
 

@@ -161,11 +161,11 @@ private:
     last_joy_time_ = std::chrono::steady_clock::now();
     const double horizontal_limit = std::min(
       command_limits_.horizontal_speed, command_limits_.position_mode_horizontal_speed);
-    vx_ = shape(axis_value(msg->axes, axis_vx_, invert_vx_axis_)) *
+    target_vx_ = shape(axis_value(msg->axes, axis_vx_, invert_vx_axis_)) *
       horizontal_limit;
-    vy_ = shape(axis_value(msg->axes, axis_vy_, invert_vy_axis_)) *
+    target_vy_ = shape(axis_value(msg->axes, axis_vy_, invert_vy_axis_)) *
       horizontal_limit;
-    ct_joy::clamp_horizontal_velocity(vx_, vy_, horizontal_limit);
+    ct_joy::clamp_horizontal_velocity(target_vx_, target_vy_, horizontal_limit);
     const double vertical_input = shape(axis_value(msg->axes, axis_vz_, invert_vz_axis_));
     vz_ = vertical_input * (vertical_input >= 0.0 ?
       command_limits_.vertical_speed_up : command_limits_.vertical_speed_down);
@@ -251,8 +251,10 @@ private:
     const bool joy_timed_out = !last_joy_time_.has_value() ||
       std::chrono::duration<double>(now - *last_joy_time_).count() > joy_timeout_sec_;
     if (joy_timed_out) {
-      vx_ = vy_ = vz_ = yaw_rate_ = dpad_altitude_rate_ = 0.0;
+      target_vx_ = target_vy_ = vz_ = yaw_rate_ = dpad_altitude_rate_ = 0.0;
     }
+    ct_joy::slew_horizontal_velocity(
+      vx_, vy_, target_vx_, target_vy_, speed_limits_.horizontal_accel_limit_mps2, dt);
 
     // Once PX4 has been handed a LAND/DISARM command, stop streaming Offboard
     // setpoints so PX4's own AUTO_LAND can take control and its land-detector
@@ -375,6 +377,8 @@ private:
   double yaw_rad_{0.0};
   double vx_{0.0};  // body-frame forward (heading-relative), rotated to NED before publish
   double vy_{0.0};  // body-frame right (heading-relative), rotated to NED before publish
+  double target_vx_{0.0};
+  double target_vy_{0.0};
   double vz_{0.0};
   double yaw_rate_{0.0};
   double dpad_altitude_rate_{0.0};
