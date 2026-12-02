@@ -111,6 +111,7 @@ private:
     ParameterFile file(path);
     JoySpeedLimits limits;
     limits.horizontal_speed = file.positive_real("horizontal_speed");
+    limits.horizontal_accel_limit_mps2 = file.positive_real("horizontal_accel_limit_mps2");
     limits.d_gain = file.nonnegative_real("d_gain");
     limits.position_mode_horizontal_speed = file.positive_real("position_mode_horizontal_speed");
     limits.z_vel_max_speed_up = file.positive_real("z_vel_max_speed_up");
@@ -185,6 +186,24 @@ private:
       const double scale = max_speed_mps / planar_speed;
       vx_mps *= scale;
       vy_mps *= scale;
+    }
+  }
+
+  void slew_horizontal_velocity(
+    double & vx_mps, double & vy_mps, double target_vx_mps, double target_vy_mps,
+    double max_acceleration_mps2, double dt_seconds)
+  {
+    const double delta_vx = target_vx_mps - vx_mps;
+    const double delta_vy = target_vy_mps - vy_mps;
+    const double delta_speed = std::hypot(delta_vx, delta_vy);
+    const double max_delta_speed = max_acceleration_mps2 * dt_seconds;
+    if (delta_speed > max_delta_speed && delta_speed > 0.0) {
+      const double scale = max_delta_speed / delta_speed;
+      vx_mps += delta_vx * scale;
+      vy_mps += delta_vy * scale;
+    } else {
+      vx_mps = target_vx_mps;
+      vy_mps = target_vy_mps;
     }
   }
 

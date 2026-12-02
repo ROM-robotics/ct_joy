@@ -22,6 +22,7 @@ void test_yaml_values()
 {
   const auto limits = ct_joy::load_joy_speed_limits();
   require(limits.horizontal_speed == 12.0, "horizontal_speed loaded");
+  require(limits.horizontal_accel_limit_mps2 == 0.5, "horizontal acceleration limit loaded");
   require(limits.d_gain == 1.0, "d_gain loaded");
   require(limits.position_mode_horizontal_speed == 10.0, "position speed loaded");
   require(limits.z_vel_max_speed_up == 3.0, "climb speed loaded");
@@ -65,6 +66,19 @@ void test_horizontal_velocity_is_magnitude_clamped()
   vy = 4.0;
   ct_joy::clamp_horizontal_velocity(vx, vy, 5.0);
   require(vx == 3.0 && vy == 4.0, "Commands below the cap are unchanged");
+}
+
+void test_horizontal_velocity_slew_is_acceleration_limited()
+{
+  double vx = 0.0;
+  double vy = 0.0;
+  ct_joy::slew_horizontal_velocity(vx, vy, 3.0, 4.0, 2.0, 1.0);
+  require(std::abs(vx - 1.2) < 1e-9, "Slew preserves target direction on x");
+  require(std::abs(vy - 1.6) < 1e-9, "Slew preserves target direction on y");
+  require(std::abs(std::hypot(vx, vy) - 2.0) < 1e-9, "Velocity delta is acceleration-limited");
+
+  ct_joy::slew_horizontal_velocity(vx, vy, 3.0, 4.0, 2.0, 2.0);
+  require(vx == 3.0 && vy == 4.0, "Target is reached when acceleration budget is sufficient");
 }
 
 void test_command_limits()
@@ -151,6 +165,7 @@ int main(int argc, char ** argv)
     test_yaml_keys_are_locked();
     test_non_yaml_parameters_are_allowed();
     test_horizontal_velocity_is_magnitude_clamped();
+    test_horizontal_velocity_slew_is_acceleration_limited();
     test_command_limits();
     test_invalid_command_limits_are_rejected();
   } catch (const std::exception & error) {

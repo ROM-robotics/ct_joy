@@ -75,7 +75,7 @@ Parameter များတွင် `joy_topic`, `publish_rate_hz`, `joy_timeout_
 `ct_joy` node သည် [config/params.yaml](./config/params.yaml) ကို `ament_index_cpp::get_package_share_directory`
 ကနေ **C++ ထဲမှာ တိုက်ရိုက် ဖတ်ပြီး** PX4 `MPC_*` parameter တွေနဲ့ ကိုက်ညီတဲ့
 vehicle speed/yaw-rate limit တွေကို enforce လုပ်ပါတယ် (`ct_follower_png` ရဲ့
-YAML-direct-load policy အတိုင်း)။ `config/params.yaml` ထဲက field 7 ခုကို **launch file ကနေ (သို့)
+YAML-direct-load policy အတိုင်း)။ `config/params.yaml` ထဲက field 8 ခုကို **launch file ကနေ (သို့)
 `--ros-args -p` နဲ့ override လို့ မရပါ** — override ကြိုးစားရင် node က
 immediately error log ထုတ်ပြီး exit ဖြစ်မည် — `config/params.yaml` ကို
 တိုက်ရိုက် edit ဖို့ပဲ လိုအပ်ပါတယ်။ ထို YAML ထဲမပါတဲ့ node parameter တွေကိုတော့
@@ -84,6 +84,7 @@ override လုပ်နိုင်ပါတယ်။
 | Parameter               | Unit  | Used for                                                              |
 |--------------------------|-------|------------------------------------------------------------------------|
 | `horizontal_speed`       | m/s   | PX4 `MPC_XY_VEL_MAX` နှင့် ကိုက်ညီသော `max_horizontal_speed_mps` ceiling။ |
+| `horizontal_accel_limit_mps2` | m/s² | XY joystick velocity သို့ ပြောင်းရာတွင် အသုံးပြုသော acceleration ceiling။ |
 | `d_gain`                 | m/s   | Shared speed setting — `ct_joy` တွင် validate လုပ်ရုံသာဖြစ်ပြီး control တွင် မသုံးပါ။ |
 | `position_mode_horizontal_speed` | m/s | PX4 `MPC_VEL_MANUAL` နှင့် ကိုက်ညီသော `max_position_mode_horizontal_speed_mps` ceiling။ |
 | `z_vel_max_speed_up`     | m/s   | (MPC_Z_VEL_MAX_UP) `max_vertical_speed_up_mps` ceiling။ |
@@ -91,9 +92,13 @@ override လုပ်နိုင်ပါတယ်။
 | `mpc_yawrate_auto_max`   | deg/s | (MPC_YAWRAUTO_MAX) Auto/Offboard mode yaw rate — YAML validate လုပ်ရုံပဲ ဖြစ်ပြီး ဒီ package ထဲမှာ မသုံးပါ (ct_searching_algorithms ရဲ့ autonomous search အတွက်)။ |
 | `mpc_man_y_max`          | deg/s | (MPC_MAN_Y_MAX) Manual mode yaw rate — joystick pilot ရဲ့ `max_yaw_rate_rps` parameter ceiling။ |
 
+YAML field များကို စတင်ချိန်တွင် type နှင့် value စစ်ဆေးသည်။ လိုအပ်သော field မရှိခြင်း၊
+type မှားခြင်း၊ မသိသော field ပါခြင်းတို့ရှိပါက node သည် error ထုတ်ပြီး မစတင်ပါ။
 Launch speed parameter ငါးခုကို သက်ဆိုင်ရာ YAML ceiling နှင့် `min` လုပ်ပြီး
 parameter server တွင် ပြန်သိမ်းသည်။ XY joystick command တွင် horizontal limit
-နှစ်ခုအနက် အငယ်ဆုံးကို vector magnitude ဖြင့် ကန့်သတ်သည်။ Vertical stick နှင့်
+နှစ်ခုအနက် အငယ်ဆုံးကို vector magnitude ဖြင့် ကန့်သတ်ပြီး YAML ထဲရှိ
+`horizontal_accel_limit_mps2` အတိုင်း smooth ramp လုပ်သည်။ Joystick timeout ဖြစ်လျှင်လည်း
+horizontal velocity သည် သုညသို့ ramp ပြန်ဆင်းသည်။ Vertical stick နှင့်
 D-pad rate ကိုပေါင်းပြီး up/down limit ဖြင့် ထပ်ကန့်သတ်သည်။ ဤ limit များသည်
 joystick setpoint များအတွက်ဖြစ်ပြီး takeoff altitude setpoint သို့မဟုတ်
 လက်တွေ့လေယာဉ်အမြန်နှုန်းကို တိုက်ရိုက် အာမမခံပါ။

@@ -13,6 +13,7 @@ namespace ct_joy
 struct JoySpeedLimits
 {
   double horizontal_speed = 0.0;
+  double horizontal_accel_limit_mps2 = 0.0;
   double d_gain = 0.0;
   double position_mode_horizontal_speed = 0.0;
   double z_vel_max_speed_up = 0.0;
@@ -48,5 +49,9 @@ double clamp_vertical_rate(double rate_mps, const JoyCommandLimits & limits);
 
 void clamp_horizontal_velocity(
   double & vx_mps, double & vy_mps, double max_speed_mps);
+
+void slew_horizontal_velocity(
+  double & vx_mps, double & vy_mps, double target_vx_mps, double target_vy_mps,
+  double max_acceleration_mps2, double dt_seconds);
 
 }  // namespace ct_joy
