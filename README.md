@@ -61,7 +61,7 @@ ros2 launch ct_joy ct_joy_controller.launch.py px4_namespace:=px4_2
 
 ## $\color{red}{\text{အသုံးဝင်သော parameter များ}}$
 
-Launch file သည် ပုံမှန်အားဖြင့် `px4_1` namespace တွင် controller ကို လုပ်ဆောင်ပြီး `px4_namespace` launch argument ဖြင့် ပြောင်းနိုင်သည်။ PX4 topic များသည် `/<px4_namespace>/fmu/...` အောက်တွင် ရှိပြီး joystick input သည် မျှဝေထားသော `/joy` topic ကို ဆက်သုံးသည်။ Launch file တွင် အဓိက speed/altitude တန်ဖိုးများလည်း သတ်မှတ်ထားသည်။ ဥပမာ command line မှ node parameter များကို အောက်ပါအတိုင်း ပြောင်းနိုင်သည်။
+Launch file သည် ပုံမှန်အားဖြင့် `px4_1` namespace တွင် controller ကို လုပ်ဆောင်ပြီး `px4_namespace` launch argument ဖြင့် ပြောင်းနိုင်သည်။ PX4 topic များသည် `/<px4_namespace>/fmu/...` အောက်တွင် ရှိပြီး joystick input သည် မျှဝေထားသော `/joy` topic ကို ဆက်သုံးသည်။ Launch file တွင် speed parameter များကို `config/params.yaml` ceiling အပြည့် (maximum controllable speed) သတ်မှတ်ထားသည် — လိုအပ်ပါက command line/launch argument ဖြင့် လျှော့ချနိုင်သော်လည်း YAML ceiling ထက် မတက်နိုင်ပါ။ ဥပမာ command line မှ node parameter များကို အောက်ပါအတိုင်း ပြောင်းနိုင်သည်။
 
 ```bash
 ros2 run ct_joy ct_joy --ros-args \

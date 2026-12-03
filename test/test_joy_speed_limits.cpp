@@ -22,7 +22,12 @@ void test_yaml_values()
 {
   const auto limits = ct_joy::load_joy_speed_limits();
   require(limits.horizontal_speed == 12.0, "horizontal_speed loaded");
+<<<<<<< HEAD
   require(limits.horizontal_accel_limit_mps2 == 0.5, "horizontal acceleration limit loaded");
+=======
+
+  require(limits.horizontal_accel_limit_mps2 == 4.0, "horizontal acceleration limit loaded");
+>>>>>>> d508241 (changed_acc_lim)
   require(limits.d_gain == 1.0, "d_gain loaded");
   require(limits.position_mode_horizontal_speed == 10.0, "position speed loaded");
   require(limits.z_vel_max_speed_up == 3.0, "climb speed loaded");

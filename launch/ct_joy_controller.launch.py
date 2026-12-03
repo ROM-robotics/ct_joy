@@ -25,12 +25,14 @@ def generate_launch_description():
             parameters=[{
                 'joy_topic': '/joy',
                 'takeoff_altitude_m': 2.0,
-                # YAML maximum values shown are current values in config/params.yaml.
-                'max_horizontal_speed_mps': 3.0,  # max horizontal_speed: 12 m/s
-                'max_position_mode_horizontal_speed_mps': 3.0,  # max: 10 m/s
-                'max_vertical_speed_up_mps': 1.0,  # max z_vel_max_speed_up: 3 m/s
-                'max_vertical_speed_down_mps': 1.0,  # max z_vel_max_speed_down: 1.5 m/s
-                'max_yaw_rate_rps': 1.5,  # max mpc_man_y_max: 150 deg/s (2.618 rad/s)
+                # Set to the full config/params.yaml ceiling for maximum controllable
+                # speed; declare_command_limits() clamps to that ceiling regardless,
+                # so these values cannot exceed it even if raised further.
+                'max_horizontal_speed_mps': 12.0,  # ceiling: horizontal_speed
+                'max_position_mode_horizontal_speed_mps': 10.0,  # ceiling: position_mode_horizontal_speed
+                'max_vertical_speed_up_mps': 3.0,  # ceiling: z_vel_max_speed_up
+                'max_vertical_speed_down_mps': 1.5,  # ceiling: z_vel_max_speed_down
+                'max_yaw_rate_rps': 2.618,  # ceiling: mpc_man_y_max (150 deg/s)
             }],
         ),
     ])
